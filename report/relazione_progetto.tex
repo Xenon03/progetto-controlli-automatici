@@ -1,0 +1,522 @@
+\documentclass[a4paper, 11pt]{article}
+\usepackage[margin=3cm]{geometry}
+\usepackage[]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\geometry{a4paper, top=2cm, bottom=3cm, left=1.5cm, right=1.5cm, heightrounded, bindingoffset=5mm}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{psfrag,amsmath,amsfonts,verbatim}
+\usepackage{xcolor}
+\usepackage{color,soul}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{indentfirst}
+\usepackage{graphicx}
+\usepackage{newlfont}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{latexsym}
+\usepackage{amsthm}
+\usepackage{subfigure}
+\usepackage{subcaption}
+\usepackage{psfrag}
+\usepackage{footnote}
+\usepackage{graphics}
+\usepackage{color}
+\usepackage{hyperref}
+\usepackage{tikz}
+
+\usetikzlibrary{positioning}
+\usetikzlibrary{shapes,arrows}
+
+	
+	\tikzstyle{block} = [draw, fill=white, rectangle, 
+	minimum height=3em, minimum width=6em]
+	\tikzstyle{sum} = [draw, fill=white, circle, node distance=1cm]
+	\tikzstyle{input} = [coordinate]
+	\tikzstyle{output} = [coordinate]
+	\tikzstyle{pinstyle} = [pin edge={to-,thin,black}]
+
+\newcommand{\courseacronym}{CAT}
+\newcommand{\coursename}{Controlli Automatici - T}
+\newcommand{\tipology}{C} 
+\newcommand{\trace}{3}
+\newcommand{\projectname}{Controllo di un attuatore pneumatico}
+\newcommand{\group}{36}
+
+%opening
+\title{ \vspace{-1in}
+		\huge \strut \coursename \strut 
+		\\
+		\Large  \strut Progetto Tipologia \tipology \space- Traccia \trace 
+		\\
+		\Large  \strut \projectname\strut
+		\\
+		\Large  \strut Gruppo \group\strut
+		\vspace{-0.4cm}
+}
+\author{Autori: Balistreri Federico, Carcioffi Tommaso \\ Naldoni Omar, Vignoletti Giovanni}
+\date{}
+\begin{document}
+\maketitle
+\begin{flushleft}
+Il progetto riguarda il controllo di un attuatore pneumatico, la cui dinamica viene descritta dalla seguente equazione differenziale:
+%
+\begin{subequations}\label{eq:system}
+\begin{align}
+	 m\ddot{z} &= P_a A_a - P_0 \left(\frac{V_0+A_a z}{V_0-A_b z}\right) A_b - \beta \dot{z} 
+     - F_s e^{-(\dot{z} / v_s)^2} - k z - F_L
+\end{align}
+\end{subequations}
+%
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{attuatore_pneumatico.png}
+    \caption{Schema dell’attuatore pneumatico}
+    \label{fig:enter-label}
+\end{figure}
+dove:
+\begin{itemize}
+\item m \`e la massa del pistone;
+\item $P_a$ \`e la pressione nella camera A e rappresenta l’input di controllo del sistema;
+\item $P_0$ \`e la pressione atmosferica;
+\item $V_0$ \`e il volume iniziale della camera del cilindro (quando il pistone \`e in posizione iniziale z = 0);
+\item $A_a$ e $A_b$ sono le aree delle due camere;
+\item $\beta$ \`e il coefficiente di attrito viscoso;
+\item $F_s$ \`e la forza di attrito statico;
+\item $v_s$ \`e la velocit\`a di transizione attrito statico-dinamico;
+\item k \`e il coefficiente elastico;
+\item $F_L$ rappresenta la forza del carico applicato.
+\end{itemize}
+
+\section{Espressione del sistema in forma di stato e calcolo del sistema linearizzato intorno ad una coppia di equilibrio}
+
+Innanzitutto, esprimiamo il sistema~\eqref{eq:system} nella seguente forma di stato:
+%
+\begin{subequations}
+\begin{align}\label{eq:state_form}
+	\dot{x} &= f(x,u)
+	\\
+	y &= h(x,u).
+\end{align}
+\end{subequations}
+%
+Pertanto, andiamo individuare lo stato $x$, l'ingresso $u$ e l'uscita $y$ del sistema come segue 
+%
+\begin{align*}
+	x = \begin{bmatrix} x_1 \\ x_2\end{bmatrix} := \begin{bmatrix} z \\ \dot z\end{bmatrix}, \quad u := P_a, \quad y := z.
+\end{align*}
+%
+Coerentemente con questa scelta, ricaviamo dal sistema~\eqref{eq:system} la seguente espressione per le funzioni $f$ ed $h$
+%
+\begin{align*}
+	f(x,u) &:= \begin{bmatrix} x_2 \\\frac{1}{m}(u A_a - P_0 \left(\frac{V_0+A_a x_1}{V_0-A_b x_1}\right) A_b - \beta x_2 
+     - F_s e^{-(x_2 / v_s)^2} - k x_1 - F_L) \end{bmatrix}
+	\\
+	h(x,u) &:= x_1
+\end{align*}
+%
+Una volta calcolate $f$ ed $h$ esprimiamo~\eqref{eq:system} nella seguente forma di stato:
+%
+\begin{subequations}\label{eq:our_system_state_form}
+\begin{align}
+	\begin{bmatrix}
+		\dot{x}_1
+		\\
+		\dot{x}_2
+	\end{bmatrix} &=\begin{bmatrix} x_2 \\\frac{1}{m}(u A_a - P_0 \left(\frac{V_0+A_a x_1}{V_0-A_b x_1}\right) A_b - \beta x_2 
+     - F_s e^{-(x_2 / v_s)^2} - k x_1 - F_L) \end{bmatrix} \label{eq:state_form_1}
+	\\
+	y &= x_1
+\end{align}
+\end{subequations}
+%
+Per trovare la coppia di equilibrio $(x_e, u_e)$ di~\eqref{eq:our_system_state_form}, andiamo a risolvere il seguente sistema di equazioni:
+%
+\begin{align}
+    \begin{cases}
+        x_{1e} = 0.1 \\
+        x_{2e} = 0 \\
+        \frac{1}{m} \left( u A_a - P_0 \left( \frac{V_0 + A_a x_{1e}}{V_0 - A_b x_{1e}} \right) A_b 
+        - \beta x_{2e} - F_s e^{- \left( \frac{x_{2e}}{v_s} \right)^2 } - k x_{1e} - F_L \right) = 0
+    \end{cases}
+\end{align}
+
+%
+dal quale otteniamo la coppia di equilibrio $(x_e,u_e)$ con:
+%
+\begin{equation}\label{eq:coppia_di_equilibrio}
+    \begin{aligned}
+    	 \\x_e = \begin{bmatrix} 0.1 \\ 0\end{bmatrix}, \quad u_e \thickapprox 6.7324 \cdot 10^5
+    \end{aligned}
+\end{equation}
+%
+Definiamo le variabili alle variazioni $\delta x$, $\delta u$ e $\delta y$ come: 
+%
+\begin{align*}
+	\delta x \thickapprox x(t)-x_e, \quad
+	\delta u \thickapprox u(t)-u_e, \quad
+	\delta y \thickapprox y(t)-y_e.
+\end{align*}
+%
+L'evoluzione del sistema espressa nelle variabili alle variazioni pu\`o essere approssimativamente descritta mediante il seguente sistema lineare
+%
+\begin{subequations}\label{eq:linearized_system}
+\begin{align}
+	\delta \dot{x} &= A\delta x + B\delta u
+	\\
+	\delta y &= C\delta x + D\delta u,
+\end{align}
+\end{subequations}
+%
+dove le matrici $A$, $B$, $C$ e $D$ vengono calcolate come
+%
+\begin{equation}\label{eq:matrices}
+\begin{aligned}
+    A &=\left.\frac{\partial}{\partial x} f(x, u)\right|_{\left(x_e, u_e\right)}=\left.\left[\begin{array}{cc}\frac{\partial}{\partial x_1} f_1(x, u) & \frac{\partial}{\partial x_2} f_1(x, u) \\ \frac{\partial}{\partial x_1} f_2(x, u) & \frac{\partial}{\partial x_2} f_2(x, u)\end{array}\right]\right|_{\left(x_e, u_e\right)}
+	\\  &= \begin{bmatrix}  0 & 1 \\
+-\frac{1}{m}( k + P_0 A_b(\frac{A_a(V_0-A_b{x_1}_e) + (V_0+A_a {x_1}_e)A_b}{(V_0-A_b {x_1}_e)^2 })) &
+\frac{1}{m}(-\beta + 2F_s e^{-(\frac{{x_2}_e}{v_s})^2}\frac{{x_2}_e}{v_s^2}) \end{bmatrix}
+\\
+    &\thickapprox \begin{bmatrix} 0 & 1 \\-205.2394 & -2
+    \end{bmatrix}
+	\\
+    B &=\left.\frac{\partial}{\partial u} f(x, u)\right|_{\left(x_e, u_e\right)}=\left.{\begin{bmatrix}\frac{\partial}{\partial u} f_1(x, u) \ \frac{\partial}{\partial u} f_2(x, u)\end{bmatrix}}^T\right|_{\left(x_e, u_e\right)} 
+    \\
+	    &= {\begin{bmatrix} 0 & A_a/m\end{bmatrix}}^T = {\begin{bmatrix} 0 & 0.0002\end{bmatrix}}^T
+	\\
+    C &= \left.\frac{\partial}{\partial x} h(x, u)\right|_{\left(x_e, u_e\right)}=\left.\left[\frac{\partial}{\partial x_1} h(x, u) \quad \frac{\partial}{\partial x_2} h(x, u)\right]\right|_{\left(x_e, u_e\right)}
+    \\
+	 &= \begin{bmatrix} 1 & 0\end{bmatrix}
+	\\
+    D &=\left.\frac{\partial}{\partial u} h(x, u)\right|_{\left(x_e, ue\right)}=\left.\left[\frac{\partial}{\partial u} h(x, u)\right]\right|_{\left(x_e, u_e\right)} 
+    \\
+	 &= \begin{bmatrix}0\end{bmatrix}
+     \\
+\end{aligned}
+\end{equation}
+%
+\newpage
+\section{Calcolo Funzione di Trasferimento}
+
+In questa sezione, andiamo a calcolare la funzione di trasferimento $G(s)$ dall'ingresso $\delta u$ all'uscita $\delta y$ mediante la seguente formula:
+%
+%
+\begin{align}\label{eq:transfer_function}
+G(s) =  C(sI - A)^{-1}B + D = \frac{0.0002}{s^2 + 2s + 205.2}
+\end{align}
+
+Dunque il sistema linearizzato~\eqref{eq:linearized_system} risulta essere un sistema del secondo ordine della tipologia \\$G(s) = \frac{\mu\omega_n^2}{s^2+2\xi\omega_ns+\omega_n^2}$ ed \`e caratterizzato dalla funzione di trasferimento~\eqref{eq:transfer_function} con 2 poli complessi coniugati\\$p_1 = -1+14.29i$,\ $p_2 = -1 -14.29i$ e nessuno zero, e con pulsazione naturale $\omega_n = 14.3262\ rad/s$ e coefficiente di smorzamento $\xi = 0.0698$.\\In Figura~\eqref{figure:figure0} mostriamo il corrispondente diagramma di Bode.
+
+\begin{figure}[h!]
+        \centering
+\includegraphics[width=0.5\linewidth]{Bode0.png}
+        \caption{Diagramma di bode della funzione di trasferimento G(s)}
+    \label{figure:figure0}
+\end{figure}
+
+Come si vede in figura abbiamo un picco di risonanza in prossimit\`a della pulsazione naturale, essendo $\xi$ abbastanza piccolo.
+
+\section{Mappatura specifiche del regolatore}
+\label{sec:specifications}
+
+Le specifiche da soddisfare sono:
+\begin{enumerate}
+    \item Errore a regime $\left|e_{\infty}\right| \leq e^{\star}=0.04$ in risposta a un gradino $w(t)=0.1(t)$ e $d(t)=0.1(t)$.
+    \item Per garantire una certa robustezza del sistema si deve avere un margine di fase $M_f \geq 50^{\circ}$.
+    \item Il sistema pu\`o accettare una sovraelongazione percentuale al massimo dell' $10 \%$ : $S \% \leq 10 \%$.
+    \item Il tempo di assestamento all' $\epsilon \%=5 \%$ deve essere inferiore al valore fissato: $T_{a, \epsilon}=8 \cdot 10^{-3} s$.
+    \item Il disturbo sull'uscita $d(t)$, con una banda limitata nel range di pulsazioni $[0,10]$, deve essere abbattuto di almeno 40 dB .
+    \item Il rumore di misura $n(t)$, con una banda limitata nel range di pulsazioni $\left[10^5, 5 \cdot 10^6\right]$, deve essere abbattuto di almeno 90 dB .
+\end{enumerate}
+%
+\pagebreak
+Andiamo a mappare punto per punto le specifiche richieste per il sistema in specifiche della funzione d'anello.
+
+\begin{enumerate}
+    \item Viene richiesto un errore a regime limitato e non \`e pertanto necessario l'inserimento di uno o pi\`u poli nell'origine.\\
+    Sappiamo che in risposta a un gradino di ampiezza $W$ si ha $e_{\infty} = \begin{cases}\frac{W}{1+\mu} & g=0 \\ 0 & g>0\end{cases}$ \\
+    dove $\mu$ \`e il guadagno statico del sistema.\\Poich\`e nel sistema considerato abbiamo $g=0$, tenendo conto anche dell'ampiezza $D$ del gradino del disturbo in uscita $d(t)$, dovr\`a essere soddisfatta la seguente disuguaglianza\\
+    $\frac{W + D}{1 + \mu} \thickapprox \frac{W + D}{\mu} \leq e_{\infty}$ ovvero :
+    $$
+    \mu \geq \frac{W + D}{e_{\infty}} = 5
+    $$
+    \item La specifica sul margine di fase minimo sar\`a sovrascritta dalla mappatura presente nel prossimo punto.
+    
+    \item La massima sovraelongazione percentuale $S\%$ di un sistema lineare del secondo ordine dipende solo dal coefficiente di smorzamento $\xi$ secondo la relazione  $S\%=e^{\frac{-\pi \xi}{\sqrt{1-\xi^2}}}$.
+    \\
+    Viene quindi richiesto che $e^{\frac{-\pi \xi}{\sqrt{1-\left(\xi\right)^2}}} \leq 10$ che \`e vero per ogni $\xi \geq \xi^{\star} = \frac{\left|\ln \left(\frac{10}{100}\right)\right|}{\sqrt{\pi^2+\ln ^2\left(\frac{10}{100}\right)}} \thickapprox 0.5912$
+    \\
+    Se progettiamo $L(j\omega)$ in modo che $F(j\omega)$ abbia una coppia di poli c.c. dominanti in $\omega_n \thickapprox \omega_c$
+    con coefficiente di smorzamento $\xi$, allora $\xi \approx \frac{M_f}{100}$.
+    \\
+    Quindi affinch\`e si abbia $\xi \geq \xi^{\star}$, bisogna imporre un margine di fase
+    $$
+    M_f \geq 100\xi^{\star} \thickapprox 59.6155^{\circ}
+    $$
+    ($\xi^{\star}$ \`e stato fissato poco pi\`u grande (+0.005) del valore riportato sopra perch\`e altrimenti la specifica non sarebbe stata rispettata).
+        
+    \item Il tempo di assestamento al $5\%$ per un sistema lineare del secondo ordine si ottiene dall' espressione $T_{a, 5\%} \approx \frac{3}{\xi \omega_n}$.\\
+    
+    Assumendo sempre che $F(j\omega)$ abbia una coppia di poli c.c. dominanti in $\omega_n \thickapprox \omega_c$ \\ ( e quindi che $\xi \approx \frac{M_f}{100}$ ), si ha che $T_{a, 5\%} \approx \frac{3}{\xi \omega_n} \approx \frac{300}{M_f\omega_c}$.
+    \\~\\
+    Nel nostro caso viene quindi richiesto che  $\frac{300}{M_f\omega_c} \leq 8 \cdot 10^{-3} s$, ovvero che 
+    $\omega_c \geq \frac{300}{ 8 \cdot 10^{-3}M_f}$, dove $M_f$ \`e dato dal massimo valore tra quello da specifica ($50^{\circ}$) e quello imposto dal precedente requisito su $S\%$ ($59.6155^{\circ}$).\\
+    In conclusione bisogna imporre una pulsazione critica 
+    $$
+    \omega_c \geq \omega_{c,min} \thickapprox 629.0310\ rad/s
+    $$
+    
+    \pagebreak
+    \item Per il sistema considerato, \`e opportuno effettuare una scelta di design che permetta di lavorare sulle sole componenti frequenziali a basse frequenze in cui agisce il disturbo in uscita $d(t)$.
+    \\~\\
+    A tal scopo $L(j \omega)$ viene progettata in modo che $\begin{cases}|L(j \omega)| \gg 1 & \omega \ll \omega_c \\ |L(j \omega)| \ll 1  & \omega \gg \omega_c\end{cases}$
+    \\~\\
+    cos\`i che per la funzione di sensitivit\`a $|S(j \omega)|$ valga
+    \\~\\
+    $|S(j \omega)|_{d B} = \left|\frac{1}{1 + L(j \omega)}\right|_{d B} \approx \begin{cases}-|L(j \omega)|_{d B} & \omega \ll \omega_c \\ 0 & \omega \gg \omega_c\end{cases}$
+    \\
+    Da specifica vogliamo quindi $|S(j \omega)|_{d B} \leq -40 \mathrm{~dB}$ nel range di pulsazioni $[0, 10]$. Poiché $10 = \omega_{d, \max } \ll \omega_c$, in tale intervallo si deve avere
+    $$
+    |L(j \omega)|_{d B} \geq 40 \mathrm{~dB}
+    $$
+    \item Diversamente dal disturbo in uscita, il disturbo di misura $n(t)$ presenta in genere componenti frequenziali rilevanti ad alte frequenze.
+    Dalle considerazioni fatte su $L(j \omega)$ nel punto precedente si ottiene un risultato altrettanto utile riguardante la funzione di sensitivit\`a complementare $F(j \omega)$
+    \\~\\
+    $|F(j \omega)|_{d B} = \left|\frac{L(j \omega)}{1 + L(j \omega)}\right|_{d B} \approx \begin{cases}0 & \omega \ll \omega_c \\ |L(j \omega)|_{d B} & \omega \gg \omega_c\end{cases}$
+    \\~\\
+    Da specifica vogliamo quindi $|F(j \omega)|_{d B} \leq -90 \mathrm{~dB}$ nel range di pulsazioni $\left[10^5, 5 \cdot 10^6\right]$. Poiché $10^5 = \omega_{n,\min} \gg \omega_c$, in tale intervallo si deve avere
+    $$
+    |L(j \omega)|_{d B} \leq-90 \mathrm{~dB} .
+    $$
+\end{enumerate}
+
+
+
+Pertanto, in Figura \eqref{figure:figure1}, mostriamo il diagramma di Bode della funzione di trasferimento $G(s)$ con le zone proibite emerse dalla mappatura delle specifiche.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Bode1.png}
+    \caption{Diagramma di Bode prima dei regolatori}
+    \label{figure:figure1}
+\end{figure}
+
+Si pu\`o notare come gran parte della traiettoria sia racchiusa in un'area proibita dalle specifiche. Per ovviare a tale problema faremo uso di un regolatore statico per traslare la traiettoria verticalmente.
+
+\pagebreak
+\section{Sintesi del regolatore statico}
+\label{sec:static_regulator}
+
+In questa sezione progettiamo il regolatore statico $R_s(s)$ partendo dalle analisi fatte in sezione~\ref{sec:specifications}.
+
+Il regolatore deve essere progettato per soddisfare la precisione statica sulla risposta a gradino e
+l’attenuazione dei disturbi di uscita d(t). In particolare il regolatore statico deve effettuare
+una traslazione verso l'alto di $L(j \omega)$ nel diagramma delle ampiezze, e ci\`o avviene
+definendo una costante $\mu_s$ che permetta di soddisfare le specifiche. Il valore minimo che deve assumere $\mu_s$ \`e dato dai punti 1 e 5 del mapping delle specifiche e vale\\
+$\mu_s=\max \left(\frac{\frac{D^\star+W^\star}{e^\star}}{|G(0 j)|},\frac{10^{\frac{A_d}{20}}}{|G(0 j)|}\right)=\max \left(\frac{5}{9.745\cdot 10^{-7}}, \frac{100}{9.745\cdot 10^{-7}}\right) =\max \left(5.130 \cdot 10^6, 1.026 \cdot 10^8\right) =1.026 \cdot 10^8$.
+\\
+Nel progetto $\mu_s$ \`e stato moltiplicato per una costante 1.2, per garantire una maggiore robustezza del regolatore.
+\\
+Dunque, definiamo la funzione estesa $G_e(s) = R_s(s)G(s)$ e, in Figura \eqref{figure:figure2}, mostriamo il suo diagramma di Bode per verificare se e quali zone proibite vengono attraversate.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Bode2.png}
+    \caption{Diagramma di Bode di $G_e(s)$}
+    \label{figure:figure2}
+\end{figure}
+
+Come si pu\`o notare il regolatore statico applica una traslazione verso l'alto del diagramma delle ampiezze di $1.231 \cdot 10^8  \approx 161.81 dB$\\
+Tuttavia $|L(j \omega)|_{d B}$ attraversa comunque i 0 dB prima di $\omega_{c_{min}}$.
+Si potrebbe pensare di risolvere questo problema traslando ulteriormente il grafico delle ampiezze, ma questo non sarebbe possibile senza attraversare la zona che viene proibita per rispettare il vincolo sull'attenuazione di $n(t)$.\\ Procediamo quindi a completare la progettazione del regolatore aggiungendo in serie al regolatore statico quello dinamico.\\
+
+\pagebreak
+\section{Sintesi del regolatore dinamico}
+
+In questa sezione, progettiamo il regolatore dinamico $R_d(s)$. 
+%
+Dalle analisi fatte in Sezione~\eqref{sec:static_regulator}, si nota che bisogna lavorare su $G_e$ tenendo conto che si presenta uno scenario di tipo B.\\
+Infatti $\arg(G_e(j \omega)) + 180^{\circ} < M_f^{\star} = 59.6155^{\circ}$ per ogni $\omega$ in $[\omega_{c,min}, \omega_{n, min}]$.\\
+Dunque, progettiamo $R_d(s)$ ricorrendo a una rete anticipatrice con lo scopo di:
+\begin{enumerate}
+\item Imporre una pulsazione critica $\omega_c^{\star} > \omega_{c_{min}}$ "alzando" il diagramma delle fasi solo in un opportuno range di pulsazioni.
+\item Fissato $\omega_c^{\star}$, ottenere $\arg(G_e(j \omega_c^{\star})) + 180^{\circ} \geq 59.6155^{\circ}$
+\end{enumerate}
+La rete anticipatrice \`e costituita da un polo e da uno zero e sar\`a nella forma
+$$
+R_d(s)=\frac{1+\tau s}{1+\alpha\tau s}
+$$
+Nel nostro caso si \`e deciso di fissare $\omega_c^{\star} = 800$.
+Andiamo ora a ricavare $\alpha$ e $\tau$ utilizzando le formule di inversione per la rete anticipatrice.
+Iniziamo scrivendo $R_d(j \omega_c^{\star})$ in forma polare.
+$$
+R_d\left(j \omega_c^{\star}\right)=M^{\star} e^{j \varphi^{\star}}
+$$
+da cui
+$$
+\tau=\frac{M^{\star}-\cos \varphi^{\star}}{\omega_c^{\star} \sin \varphi^{\star}}
+$$
+$$
+\alpha \tau =\frac{\cos \varphi^{\star}-\frac{1}{M^{\star}}}{\omega_c^{\star} \sin \varphi^{\star}}
+$$
+Bisogna imporre $M^{\star}$ e $\varphi^{\star}$ tali che
+
+$$
+\left|G_e\left(j \omega_c^{\star}\right)\right|_{\mathrm{dB}}+20 \log M^{\star}=0 \implies M^{\star}\thickapprox25.9777
+$$
+$$
+M_f^{\star}=180^{\circ}+\arg \left(G_e\left(j \omega_c^{\star}\right)\right)+\varphi^{\star}\implies \varphi^{\star} \thickapprox 64.4722^{\circ}
+$$
+Si ottengono $\tau \thickapprox 3.5388 \cdot 10^{-2}$ e $\alpha \thickapprox 5.4364\cdot 10^{-4}$.\\
+In conclusione, aggiungendo un polo ad alta frequenza per evitare di attraversare la patch relativa al disturbo di misura, definiamo il regolatore dinamico come
+\begin{subequations}\label{eq:rd}
+\begin{align}
+ R_d(s)= \frac{1+5.4364\cdot 10^{-4} s}{1+3.5388 \cdot 10^{-2} s} \cdot \frac{1}{1+\frac{s}{1.3\cdot10^4}}
+\end{align}
+\end{subequations}
+In Figura \eqref{figure:figure3}, mostriamo il diagramma di Bode della funzione d'anello $L(s) = R_d(s) G_e(s)$
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Bode3.jpg}
+    \caption{Diagramma di Bode di L(s)}
+    \label{figure:figure3}
+\end{figure}
+
+\section{Test sul sistema linearizzato}
+
+In questa sezione, testiamo l'efficacia del controllore progettato sul sistema linearizzato con Simulink.
+
+In Figura \eqref{figure:schema_anello_retroazione}, mostriamo lo schema a blocchi del sistema in anello chiuso.
+
+\begin{figure}[H]
+    \centering
+\includegraphics[width=0.5\linewidth]{schema_anello_retroazionato.png}
+    \caption{Schema a blocchi del sistema in anello chiuso}
+    \label{figure:schema_anello_retroazione}
+\end{figure}
+
+Testiamo il sistema di controllo sul sistema linearizzato con:
+\begin{subequations}\label{eq:valori_sistema_linearizzato}
+\begin{gather*}
+    w(t)=0.1(t)\\
+    d(t)=\sum^4_{k=1} 0.02 sin(kt)\\
+    n(t)=\sum^4_{k=1} 0.05(2\cdot10^5kt)
+\end{gather*}
+\end{subequations}
+
+Di seguito (Figura \eqref{figure:risposta_gradino}) \`e riportato il grafico in merito alla risposta del sistema a fronte di un ingresso a gradino di ampiezza 0.1. Andremo in seguito a ricavare la funzione di sensitivit\`a F(s) tramite la formula:\\
+
+\begin{align}\label{eq:anello_chiuso}
+    F(s) &= \frac{R(s)G(s)}{1+R(s)G(s)} = \frac{L(s)}{1+L(s)}
+\end{align}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{risposta_gradino.png}
+    \caption{Risposta del sistema ad un gradino di ampiezza 0.1}
+    \label{figure:risposta_gradino}
+\end{figure}
+
+Si noti che il risultato \eqref{figure:risposta_gradino}
+rispetta i vincoli di sovraelongazione e di tempo di assestamento descritti al punto \eqref{sec:specifications}.
+Inoltre possiamo notare dalle seguenti figure \eqref{figure:disturbo_in_uscita} e \eqref{figure:disturbo_di_misura} che rispettivamente i disturbi in uscita e di misura vengono abbattuti quasi completamente.
+\newpage
+Di seguito prendiamo come variabile di uscita $Y_d(s)$ con ingresso $D(s)$, trasformata del disturbo in uscita, e poniamo $W(s) = 0$ e $N(s) = 0$, e cos\`{\i} troviamo la funzione di sensitivit\`a complementare S(s) ricavabile dalla funzione di trasferimento in anello chiuso (equazione \ref{eq:anello_chiuso}).
+\\Usiamo ora la funzione di sensitivit\`a F(s) calcolata in precedenza per testare la risposta del nostro sistema di controllo quando abbiamo soltanto il disturobo di misuta n(t) in ingresso, trasformato in N(s) tramite Laplace, e poniamo $W(s) = 0$ e $D(s) = 0$, abbiamo cos\`i in uscita solamente $Y_n(s)$. \\
+Le due risposte sono dunque calcolate come:
+
+\begin{align*}
+        Y_d(s) &= S(s)D(s)\\
+        Y_n(s) &= -F(s)N(s)
+\end{align*}
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{.4\textwidth}
+        \centering
+        \includegraphics[width=1\linewidth]{Disturbo_in_uscita.png}
+        \caption{Risposta al disturbo in uscita}
+        \label{figure:disturbo_in_uscita}
+        \end{minipage}
+    \begin{minipage}{.4\textwidth}
+        \centering
+        \includegraphics[width=1\linewidth]{Disturbo_di_misura.png}
+        \caption{Risposta al disturbo di misura}
+        \label{figure:disturbo_di_misura}
+    \end{minipage}
+\end{figure}
+
+Come si pu\`o notare, l'uscita dei disturbi \`e quasi totalmente abbattuta. 
+%Questo \`e possibile sfruttando le caratteristiche dei disturbi d(t) e n(t) nella progettazione del regolatore, ovvero entrambi sono contenuti su range di banda limitati. d(t) ha le bande a "bassa" frequenza, mentre n(t) ha bande ad "alta" frequenza.\\%
+Il regolatore \`e stato costruito tale che $S(j\omega) \ll 1$ a "basse" frequenze e $F(j\omega) \ll 1$ ad "alte" frequenze dal momento che a tali frequenze agiscono rispettivamente i disturbi d(t) e n(t). %I risultati cos\`i ottenuti sono in accordo con le specifiche del problema.%
+
+\section{Test sul sistema non lineare}
+
+In questa sezione, testiamo l'efficacia del controllore progettato sul modello non lineare con $d(t)$ ed $n(t)$. \\
+
+Come prima cosa ricostruiamo su Simulink il nostro sistema linearizzato (Figura \eqref{figure:simulink}).
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{simulink.png}
+    \caption{Ecco come appare su Simulink.}
+    \label{figure:simulink}
+\end{figure}
+
+Per riottenere il sistema non linearizzato abbiamo inserito i seguenti componenti:
+
+\begin{itemize}
+    \item L’ingresso \`e un blocco che genera una funzione a gradino unitario.
+    \item Un blocco LTI System contiene la funzione del regolatore RR.
+    \item Un blocco MATLAB Function \`e il centro del sistema e contiene la funzione $f(x, u)$ definita all’inizio del progetto. 
+    \item Un integratore che integra il valore di uscita del blocco MATLAB per ottenere $x$ da $\dot{x}$. Si noti che l’uscita dell’integratore \`e messa in retroazione per essere utilizzata come ingresso della funzione MATLAB. L’integratore permette inoltre di inserire i valori iniziali dello stato, in particolare sono stati scelti i valori dell’equilibrio $[x_{1e}, x_{2e}]$.
+    \item Il guadagno moltiplica il valore di uscita dell’integratore per la matrice $C = \begin{bmatrix}1 &  0 \end{bmatrix}$.
+    \item Diversi operatori somma e differenza consentono di effettuare operazioni sui diversi segnali del sistema, tra cui i disturbi.
+    \item Lo scope permette infine di visualizzare l’uscita del sistema.
+\end{itemize}
+
+I valori di equilibrio vengono sommati e sottratti all’ingresso e all’uscita per permettere l’utilizzo del regolatore progettato per il sistema non linearizzato.
+
+Di seguito (Figura \ref{figure:simulink_graph}) \`e riportato il grafico in merito alla risposta del sistema a fronte di un ingresso a gradino.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{simulink.jpg}
+    \caption{Riproduzione del gradino sul sistema non linearizzato}
+    \label{figure:simulink_graph}
+\end{figure}
+Il gradino \`e traslato di un valore $y_e$ e converge quindi a 1.1. Si pu\`o vedere che i tempi di assestamento risultano molto maggiori rispetto a quelli del sistema non linearizzato.
+
+\pagebreak
+\section{Punti opzionali}
+Come punto opzionale abbiamo scelto lo sviluppo di un'interfaccia grafica che simuli l'evoluzione del sistema prima e dopo l'uso dei regolatori. \\
+Nel primo caso (Figura \ref {figure:animazione1}) abbiamo utilizzato come ingresso un segnale di tipo sinusoidale.\\
+\begin{figure}[H]
+    \centering 
+    \includegraphics[width=0.7\textwidth]{animazione1.png} 
+    \caption{Interfaccia grafica di animazione del sistema originale.}
+    \label{figure:animazione1}
+\end{figure}
+Come si pu\`o notare viene impiegato un intervallo significativamente lungo di tempo affinché il segnale di uscita si stabilizzi.
+Questo fenomeno \`e assente nel secondo caso, come mostrato in Figura \ref{figure:animazione2}.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{animazione2.png} 
+    \caption{Interfaccia grafica di animazione del sistema finale.}
+    \label{figure:animazione2}
+\end{figure}
+In questo caso, il segnale in ingresso \`e un'onda quadra generata dal comando: \\
+    \begin{align*} 0.1*square(2*pi*f*tspan, 50) \end{align*}
+dove 0.1 rappresenta lo spostamento dalla posizione iniziale, mentre il valore 50 descrive il periodo del duty cycle.
+
+\section{Conclusioni}
+
+In conclusione, questo progetto ci ha permesso di analizzare in dettaglio il comportamento di un attuatore pneumatico, partendo dal modello non lineare fino alla progettazione di un regolatore che garantisse precisione e stabilità. \\Tramite la linearizzazione e l'analisi in frequenza, siamo riusciti a progettare un sistema efficace, rispettando le specifiche richieste, ovvero, la riduzione dell’errore a regime, il controllo della sovraelongazione, il tempo di assestamento e l'attenuazione dei disturbi di misura e in uscita.\\
+I test, sia sul modello linearizzato che su quello non lineare, hanno confermato il corretto funzionamento del progetto.\\ Infine, gli strumenti grafici utilizzati ci hanno aiutato a visualizzare i risultati ottenuti e a comprendere le prestazioni ottenute del sistema.
+
+\end{flushleft}
+\end{document}

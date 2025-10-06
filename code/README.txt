@@ -1,0 +1,2 @@
+Eseguire prima "progetto_matlab.m" e poi "progetto_simulink.slx".
+In "progetto_matlab.m", per visualizzare le animazioni del punto bonus premere qualsiasi pulsante nel terminale dopo l'apertura delle immagini.
